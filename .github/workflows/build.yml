@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (${{ matrix.isa }})
+    strategy:
+      fail-fast: false
+      matrix:
+        isa: [AVX2, AVX512]
+    runs-on: windows-2022
+    defaults:
+      run:
+        shell: cmd
+    env:
+      _CL_: /arch:${{ matrix.isa }}
+
+    steps:
+      - name: Set up Windows SDK
+        uses: emmettlu/setup-winsdk@v2
+        with:
+          version: 10.0.19041.0
+
+      - name: Set up MSVC
+        uses: emmettlu/setup-msvc@v2
+        with:
+          version: 143
+
+      - name: Check out build configuration
+        uses: actions/checkout@v6
+
+      - name: Download curl
+        run: |
+          curl.exe --fail --location --output curl.zip https://curl.se/download/curl-7.88.1.zip || exit /b 1
+          tar -xf curl.zip || exit /b 1
+          ren curl-7.88.1 curl
+
+      - name: Apply build patches
+        run: git apply --directory=curl patches/disable-built-in-manual.patch
+
+      - name: Build
+        working-directory: curl/winbuild
+        run: |
+          nmake /NOLOGO /f Makefile.vc MODE=dll ^
+          CFLAGS="/MD /MP /Oi /Os /Gy /GL /Gw /fp:fast /GR- /GS-" ^
+          LFLAGS="/LTCG /MANIFEST:NO /MERGE:_RDATA=.rdata /OPT:REF /OPT:ICF" ^
+          LDFLAGS="/LTCG /MANIFEST:NO /MERGE:_RDATA=.rdata /OPT:REF /OPT:ICF"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          if-no-files-found: error
+          name: curl_${{ runner.os }}-${{ matrix.isa }}
+          path: |
+            curl/builds/

@@ -1,0 +1,23 @@
+diff --git a/src/tool_hugehelp.c b/src/tool_hugehelp.c
+index 21172e9..5757d9c 100644
+--- a/src/tool_hugehelp.c
++++ b/src/tool_hugehelp.c
+@@ -1,4 +1,13 @@
+ #include "tool_setup.h"
++#include "tool_hugehelp.h"
++
++void hugehelp(void)
++{
++
++}
++
++#if 0 /* Omit the generated manual from this build. */
++#include "tool_setup.h"
+ #ifndef HAVE_LIBZ
+ /*
+  * NEVER EVER edit this manually, fix the mkhelp.pl script instead!
+@@ -12549,3 +12558,4 @@ void hugehelp(void)
+ }
+ #endif /* USE_MANUAL */
+ #endif /* HAVE_LIBZ */
++#endif
