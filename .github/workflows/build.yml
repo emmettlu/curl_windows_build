@@ -57,6 +57,7 @@ jobs:
       - name: Build
         working-directory: ${{ env.PROJECT_PATH }}/winbuild
         run: |
+          set "PATH=%FILTERED_TOOLS%\x64;%PATH%"
           nmake /NOLOGO /f Makefile.vc MODE=dll ^
           CFLAGS="/MD /MP /Oi /Os /Gy /GL /Gw /fp:fast /GR- /GS-" ^
           LFLAGS="/LTCG /MANIFEST:NO /MERGE:_RDATA=.rdata /OPT:REF /OPT:ICF" ^
