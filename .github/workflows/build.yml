@@ -19,7 +19,6 @@ jobs:
       run:
         shell: cmd
     env:
-      _CL_: /arch:${{ matrix.isa }} /Os
       PROJECT_REPOSITORY: https://curl.se/download
       PROJECT_VERSION: 7.88.1
       PROJECT_PATH: curl
@@ -43,8 +42,8 @@ jobs:
         uses: emmettlu/setup-msvc@v3
         with:
           version: 143
-          prefer-size: true
-          release: true
+          compile-para: /arch:${{ matrix.isa }} /Os /GF
+          link-para: /DEBUG:NONE
 
       - name: Download curl
         run: |
